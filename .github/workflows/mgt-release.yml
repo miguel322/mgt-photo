@@ -72,6 +72,7 @@ jobs:
       - name: Build Universal macOS binary
         working-directory: src
         env:
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
           CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
           CRAFT_I18N_DIR: ${{ github.workspace }}/craft-i18n
         run: |
@@ -106,6 +107,7 @@ jobs:
 
   publish-release:
     needs: [build-windows, build-macos]
+    if: ${{ !cancelled() && (needs.build-windows.result == 'success' || needs.build-macos.result == 'success') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -117,5 +119,5 @@ jobs:
           tag_name: ${{ inputs.tag || github.ref_name }}
           name: "MGT Photo ${{ inputs.tag || github.ref_name }}"
           files: |
-            artifacts/windows-x64/photocraft-mgt-windows-x64-portable.zip
-            artifacts/macos-universal/photocraft-mgt-macos-universal.dmg
+            artifacts/**/*.zip
+            artifacts/**/*.dmg
